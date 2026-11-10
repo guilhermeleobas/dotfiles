@@ -9,6 +9,7 @@ version = "0.1.0"
 
 [dependencies]
 gh = ">=2.92.0,<3"
+python = "3.15.*"
 
 # Shared dependencies common to both environments
 [feature.base.dependencies]
@@ -62,6 +63,12 @@ python = "3.12.*"
 [feature.py313.dependencies]
 python = "3.13.*"
 
+[feature.py314.dependencies]
+python = "3.14.*"
+
+[feature.py315.dependencies]
+python = "3.15.*"
+
 [feature.base.activation.env]
 PYTHONBREAKPOINT="pdbp.set_trace"
 BUILD_CAFFE2="0"
@@ -96,6 +103,8 @@ CCACHE_COMPILERCHECK="content"
 # cross-worktree hits: rewrite absolute paths under $HOME to relative, and keep cwd out of the hash
 CCACHE_BASEDIR="$HOME"
 CCACHE_NOHASHDIR="1"
+# -L<env>/lib differs per cloned env and is unused by -c compiles
+CCACHE_IGNOREOPTIONS="-L*"
 
 [feature.base.target.linux-64.activation.env]
 MAX_JOBS="20"
@@ -103,34 +112,37 @@ MAX_JOBS="20"
 [feature.base.target.osx-arm64.activation.env]
 MAX_JOBS="10"
 
+# System CUDA 12.6.1 (2x RTX 2060, sm_75); nvcc 12.6 needs gcc <= 13
 [feature.pytorch-cuda.activation.env]
 USE_CUDA="1"
-CUDA_HOME="/usr/local/cuda"
-
-[feature.py314.dependencies]
-python = "3.14.*"
+CUDA_HOME="/usr/local/cuda-12.6.1"
+CUDA_PATH="/usr/local/cuda-12.6.1"
+CUDA_BIN_PATH="/usr/local/cuda-12.6.1/bin"
+CUDA_TOOLKIT_ROOT_DIR="/usr/local/cuda-12.6.1"
+CUDACXX="/usr/local/cuda-12.6.1/bin/nvcc"
+LD_LIBRARY_PATH="/usr/local/cuda-12.6.1/lib64:$LD_LIBRARY_PATH"
+TORCH_CUDA_ARCH_LIST="7.5"
+USE_MAGMA="0"
 
 [feature.pytorch-cuda]
 platforms = ["linux-64"]
 
 [feature.pytorch-cuda.dependencies]
-cudatoolkit = "*"
-cudnn = "*"
-gcc = "11.*"
-gxx = "11.*"
-magma-cuda118 = "*"
-nccl = "*"
-nvcc_linux-64 = "11.8.*"
+gcc_linux-64 = "13.*"
+gxx_linux-64 = "13.*"
 python = "3.13.*"
+sysroot_linux-64 = "2.17.*"
 
 [feature.pytorch.target.linux-64.dependencies]
 sysroot_linux-64 = "2.17.*"
 
 [environments]
-pytorch = { features = ["base", "pytorch", "py313"], no-default-feature = true }
+pytorch = { features = ["base", "pytorch", "py315"], no-default-feature = true }
 pytorch310 = { features = ["base", "pytorch", "py310"], no-default-feature = true }
 pytorch311 = { features = ["base", "pytorch", "py311"], no-default-feature = true }
 pytorch312 = { features = ["base", "pytorch", "py312"], no-default-feature = true }
 pytorch313 = { features = ["base", "pytorch", "py313"], no-default-feature = true }
 pytorch314 = { features = ["base", "pytorch", "py314"], no-default-feature = true }
+pytorch315 = { features = ["base", "pytorch", "py315"], no-default-feature = true }
 pytorch-cuda = { features = ["base", "pytorch-cuda"], no-default-feature = true }
+pr203342 = { features = ["base", "pytorch", "py313"], no-default-feature = true }
