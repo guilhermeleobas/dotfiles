@@ -18,10 +18,14 @@ cffi = "*"
 clang-tools = "*"
 cmake = "*"
 compilers = "*"
+filelock = "*"
 flake8 = "*"
+fsspec = "*"
 mold = "*"
+networkx = "*"
 ghstack = "*"
 hypothesis = "*"
+jinja2 = "*"
 lintrunner = "*"
 ninja = "*"
 numpy = "*"
@@ -29,7 +33,7 @@ psutil = "*"
 pytest = "*"
 pytest-xdist = "*"
 pyyaml = "*"
-scikit-build-core = "*"
+scikit-build-core = ">=1.2"
 setuptools = "*"
 six = "*"
 sympy = "*"
@@ -40,7 +44,7 @@ typing = "*"
 [feature.base.tasks]
 build = { cmd = "cd $INIT_CWD && pip install -e . -v --no-build-isolation" }
 cpython = { args = [ "test" ], cmd = "cd $INIT_CWD && python -bb -m pytest test/cpython/v3_13/{{ test }}.py", env = { PYTORCH_TEST_WITH_DYNAMO = "1" }}
-test-all = { cmd = "cd $INIT_CWD && python -bb -m pytest test/cpython/v3_13/test_*.py", env = { PYTORCH_TEST_WITH_DYNAMO = "1" }}
+test-all = { cmd = "cd $INIT_CWD && python -bb -m pytest -n auto test/cpython/v3_13/test_*.py", env = { PYTORCH_TEST_WITH_DYNAMO = "1" }}
 list = { cmd = "cd $INIT_CWD && ls test/cpython/v3_13/test_*.py" }
 python = { cmd = "cd $INIT_CWD && python" }
 

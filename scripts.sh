@@ -373,18 +373,19 @@ pytorch-test-download(){
   git add "test/cpython/v3_13/${filename}.diff"
 }
 
-pytorch-test-remove(){
-  PYTORCH_TEST_WITH_DYNAMO=1 python -u test/cpython/v3_13/$1.py 2>&1 \
+_pytorch-test-failures(){
+  PYTORCH_TEST_WITH_DYNAMO=1 python -bb -m pytest -n auto -rfE --tb=no test/cpython/v3_13/$1.py 2>&1 \
     | tee /dev/tty \
-    | grep "ERROR: test" | sed -E 's/.*__main__\.(.*)\)/\1/' \
-    | xargs -I{} rm -f test/dynamo_expected_failures/CPython313-$1-{}
+    | grep -E '^(FAILED|ERROR) ' \
+    | sed -E 's/^(FAILED|ERROR) [^:]*::([^:]+)::([^ ]+).*/\2.\3/'
+}
+
+pytorch-test-remove(){
+  _pytorch-test-failures $1 | xargs -I{} rm -f test/dynamo_expected_failures/CPython313-$1-{}
 }
 
 pytorch-test-add(){
-  PYTORCH_TEST_WITH_DYNAMO=1 python -u test/cpython/v3_13/$1.py 2>&1 \
-    | tee /dev/tty \
-    | grep "ERROR: test" | sed -E 's/.*__main__\.(.*)\)/\1/' \
-    | xargs -I{} touch test/dynamo_expected_failures/CPython313-$1-{}
+  _pytorch-test-failures $1 | xargs -I{} touch test/dynamo_expected_failures/CPython313-$1-{}
   git add test/dynamo_expected_failures/*
 }
 
