@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# On `git worktree add` (prev HEAD is the null sha), populate submodules by
+# cloning from the main checkout's module repos (local, via --reference),
+# mirroring exactly which (nested) submodules main has initialized. Avoids the
+# network clone that cmake/PreBuildSteps.cmake does when third_party/ is empty.
+# Clones get their origin reset to the real URL; a submodule whose pinned commit
+# main lacks falls back to a normal network clone.
+# Skip with SKIP_SUBMODULE_HOOK=1.
+
+[ "$1" = "0000000000000000000000000000000000000000" ] || exit 0
+[ -z "$SKIP_SUBMODULE_HOOK" ] || exit 0
+
+MAIN=/home/guilhermel/git/pytorch313
+WT=$(git rev-parse --show-toplevel)
+[ "$WT" != "$MAIN" ] || exit 0
+[ -f "$WT/.gitmodules" ] || exit 0
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+echo "post-checkout: populating submodules in $WT from $MAIN"
+start=$SECONDS
+
+# Each submodule's children start as soon as it is checked out, so one slow
+# submodule doesn't hold back unrelated subtrees. `init` for siblings is serial
+# since it writes their parent's .git/config.
+plan=$(git -C "$MAIN" submodule --quiet foreach --recursive \
+  'printf "%s|%s|%s|%s\n" "${toplevel#'"$MAIN"'}" "$sm_path" "$name" "$(git rev-parse --absolute-git-dir)"')
+
+populate_children() {
+  local parent=$1 kids
+  kids=$(awk -F'|' -v p="$parent" '$1 == p' <<<"$plan")
+  [ -n "$kids" ] || return 0
+  while IFS="|" read -r _ sm_path _ _; do
+    git -C "$WT$parent" submodule --quiet init -- "$sm_path"
+  done <<<"$kids"
+  while IFS="|" read -r _ sm_path name src; do
+    {
+      local dir="$WT$parent" url
+      url=$(git -C "$dir" config "submodule.$name.url")
+      if git -C "$dir" -c "submodule.$name.url=$src" -c protocol.file.allow=always -c advice.detachedHead=false \
+          submodule --quiet update --reference "$src" -- "$sm_path" 2>/dev/null; then
+        git -C "$dir/$sm_path" remote set-url origin "$url"
+      else
+        [ ! -e "$dir/$sm_path/.git" ] || git -C "$dir/$sm_path" remote set-url origin "$url"
+        git -C "$dir" -c advice.detachedHead=false submodule --quiet update --reference "$src" -- "$sm_path" ||
+          echo "post-checkout: failed $parent/$sm_path" >&2
+      fi
+      populate_children "$parent/$sm_path"
+    } &
+  done <<<"$kids"
+  wait
+}
+populate_children ""
+
+echo "post-checkout: submodules done in $((SECONDS - start))s"
+exit 0

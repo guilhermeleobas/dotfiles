@@ -149,4 +149,3 @@ pytorch313 = { features = ["base", "pytorch", "py313"], no-default-feature = tru
 pytorch314 = { features = ["base", "pytorch", "py314"], no-default-feature = true }
 pytorch315 = { features = ["base", "pytorch", "py315"], no-default-feature = true }
 pytorch-cuda = { features = ["base", "pytorch-cuda"], no-default-feature = true }
-pr203342 = { features = ["base", "pytorch", "py313"], no-default-feature = true }
