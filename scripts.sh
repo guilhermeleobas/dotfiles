@@ -571,9 +571,6 @@ if [[ $(hostname) =~ qgpu ]]; then
   # fzf
   [ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
-  # goto
-  [ -f ${PREFIX}/goto/goto.sh ] && source ${PREFIX}/goto/goto.sh
-
 fi
 
 if [[ $(hostname) =~ guilhermeleobas-server || $(hostname) =~ Guilherme-MacBook || $(hostname) =~ MacBookPro.lan ]]; then
@@ -610,12 +607,12 @@ $ '
   # reset terminal
   alias reset_term="tput reset"
 
-  # goto
-  [ -f ${PREFIX}/goto/goto.sh ] && source ${PREFIX}/goto/goto.sh
-
   # fzf
   [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 fi
+
+# goto - directory bookmarks, on every machine where it is installed
+[ -f ${PREFIX}/goto/goto.sh ] && source ${PREFIX}/goto/goto.sh
 
 # ghstack checkout TAB picker (fzf list of open ghstack PRs, grouped by stack)
 if [ -n "$ZSH_VERSION" ]; then
